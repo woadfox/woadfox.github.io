@@ -2,24 +2,28 @@
  * Paper grain overlay — an SVG feTurbulence field tiled over the whole
  * viewport, toggled by the header button (data-grain on <html>).
  * Independent of mode and scheme, so it layers over all 6 palettes.
+ *
+ * Deliberately blend-mode free: `mix-blend-mode` on a position:fixed
+ * element is unreliable in iOS Safari (the overlay silently renders as
+ * nothing). Instead each mode gets its own pre-coloured noise — white
+ * specks to lift the dark palettes, black specks to bite into the light
+ * ones — composited with plain alpha, which works everywhere.
  */
 
-/* fractalNoise desaturated to grey so it reads as paper tooth, not colour
-   static; stitchTiles keeps the 120px tile seamless when repeated.
-   The gamma curve on alpha crushes the low end so the field is sparse
-   specks rather than a solid mid-grey sheet — without it the overlay
-   reads as a flat wash over the page instead of texture. */
-$grain-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='gamma' exponent='2' amplitude='1' offset='0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* feTurbulence gives varying alpha; feColorMatrix forces RGB to a flat
+   white/black while passing that alpha through (row 4 = 0 0 0 1 0), and the
+   gamma curve crushes the low end so the field reads as sparse specks
+   rather than a solid sheet washing over the page. */
+$grain-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='gamma' exponent='2' amplitude='1' offset='0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
-.grain { display: none;  position: fixed;  inset: 0;  z-index: 50;  pointer-events: none;  background-image: $grain-svg; }
+$grain-black: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='gamma' exponent='2' amplitude='1' offset='0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+.grain { display: none;  position: fixed;  top: 0;  left: 0;  width: 100%;  height: 100%;  z-index: 50;  pointer-events: none;  background-repeat: repeat; }
 
 html[data-grain="on"] .grain { display: block; }
 
-/* Blend per mode: `screen` lifts the specks off pure black (overlay and
-   soft-light are invisible against #000); `soft-light` textures the light
-   palettes without the uniform darkening that `multiply` produces. */
-html[data-mode="dark"] .grain { mix-blend-mode: screen;  opacity: 0.1; }
-html[data-mode="light"] .grain { mix-blend-mode: soft-light;  opacity: 1; }
+html[data-mode="dark"] .grain { background-image: $grain-white;  opacity: $phi; }
+html[data-mode="light"] .grain { background-image: $grain-black;  opacity: $chi; }
 
 @media (prefers-reduced-motion: no-preference) {
   .grain { transition: opacity 0.25s ease; }

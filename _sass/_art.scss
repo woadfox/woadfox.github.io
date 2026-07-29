@@ -34,7 +34,7 @@
    overflow:hidden is a belt-and-braces guard against sub-pixel rounding. */
 .ansi-art { width: fit-content;  font-family: "Menlo", "Consolas", "DejaVu Sans Mono", monospace !important;  font-size: min(2.1vw, 15px);  line-height: 1 !important;  white-space: pre;  overflow: hidden;  max-width: 100%;  margin: 25px auto 4px;  color: var(--art-dim);  background-color: transparent; }
 /* base.scss forces * { font-size: 12px !important } on small screens; keep the art scaling */
-@media only screen and (max-device-width: 500px) { .ansi-art, .ansi-art span { font-size: min(2.1vw, 15px) !important; } }
+@media only screen and (max-width: 500px) { .ansi-art, .ansi-art span { font-size: min(2.1vw, 15px) !important; } }
 .ansi-art .a-hi { color: var(--art-hi); }
 .ansi-art .a-dim { color: var(--art-dim); }
 .ansi-art .a-glow { color: var(--art-glow); }

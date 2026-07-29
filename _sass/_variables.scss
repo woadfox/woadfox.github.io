@@ -1,0 +1,57 @@
+@charset "utf-8";
+
+/**
+ * _variables.scss — the one place to retune the design.
+ *
+ * Labels are Greek and deliberately value-agnostic: $theta means "the third
+ * neutral," not "$cream," so re-picking a colour never makes the name lie
+ * (mirrors the $alpha/$beta scheme from the previous build). The human
+ * meaning lives in the comment — and for the palette, in the pigment note:
+ *   CREAM       — the warm off-white ink,
+ *   DYER'S WOAD — the indigo/denim blues the site is named for (Isatis
+ *                 tinctoria, the woad plant),
+ *   anything else is called out on its own line.
+ *
+ * Consumed by base / _themes / _grain (imported before them all). Inside a
+ * custom property (`--foo:`) every reference must be wrapped in #{…} or Sass
+ * leaves it as literal text.
+ *
+ * NOTE: the woad blob palette also lives — by necessity — as JS constants in
+ * assets/theme.js, since SCSS can't reach the runtime gradient generator.
+ * Keep the two in sync by hand; $rho below is the flat fallback twin of
+ * theme.js's WOAD_BASE.
+ */
+
+/* ── Type & layout ─────────────────────────────── */
+$alpha:   'Martian Mono', ui-monospace, monospace;  // body typeface
+$beta:    400;    // body weight
+$gamma:   16px;   // body size, desktop
+$delta:   15px;   // body size, ≤500px
+$epsilon: 1.5;    // line-height
+$zeta:    90%;    // container width
+$eta:     780px;  // container max-width
+
+/* ── Ink & ground: the neutrals ────────────────── */
+$theta:   #DEDFD2;  // CREAM — dark-mode ink (warm yellow-green off-white)
+$iota:    #DBDBDB;  // ash — dark-mode art shading (console grey, a hair cooler than cream)
+$kappa:   #9D978A;  // taupe — light-mode page ground (warm mushroom grey)
+$lambda:  #141414;  // soot — near-black ink for art over light grounds
+$mu:      #F7F9FB;  // frost — light+woad page ground (cool near-white)
+$nu:      #FCFDF4;  // pale — light+pride page ground (faint cream)
+
+/* ── Dyer's woad: the indigo/denim blues ───────── */
+$xi:      #88B5D2;  // DYER'S WOAD, pale  — dark-mode links
+$omicron: #28418D;  // DYER'S WOAD, deep  — light links + light+woad selection
+$pi:      #334DA8;  // DYER'S WOAD, mid   — dark+woad selection
+$rho:     #7B99B0;  // DYER'S WOAD, denim — flat grain/woad fallback (twin of theme.js WOAD_BASE)
+$woad-fallback: linear-gradient($rho, $rho);  // flat denim shown when the JS blob field is absent
+
+/* ── Pride: rainbow3 ramp + accents ────────────── */
+// TAAG "rainbow3" neon ramp (patorjk.com/software/taag, ColorStripes filter)
+$sigma:   rgb(255, 40, 40), rgb(255, 120, 0), rgb(255, 180, 0), rgb(255, 220, 0), rgb(220, 255, 0), rgb(120, 255, 0), rgb(0, 255, 80), rgb(0, 255, 160), rgb(0, 200, 255), rgb(0, 120, 255), rgb(120, 80, 255), rgb(255, 0, 200);
+$tau:     rgb(255, 0, 200);  // magenta — dark+pride selection (ramp end)
+$upsilon: rgb(140, 0, 120);  // plum    — light+pride selection
+
+/* ── Grain intensity ───────────────────────────── */
+$phi:     0.16;  // grain opacity, dark
+$chi:     0.22;  // grain opacity, light

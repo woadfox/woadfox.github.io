@@ -31,7 +31,7 @@
      reuses the same generator/palette as the light-mode page background.
      Palette: a denim fade — raw indigo through stonewash, no white. */
   var WOAD_DENIM = ["#7B99B0", "#6C9898", "#56ADCF", "#7EC3D2"];
-  var WOAD_ACCENT = "#8C9A91";   // the green from colors.txt
+  var WOAD_ACCENT = "#8C9A91";   // muted green, one guaranteed blob per field
   var WOAD_BASE = "#7B99B0";     // solid denim base
 
   function rand(min, max) { return min + Math.random() * (max - min); }
