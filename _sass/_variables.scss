@@ -1,57 +1,136 @@
 @charset "utf-8";
+@use "sass:list";
+@use "sass:math";
+
+/* ══════════════════════════════════════════════════
+   THE PALETTE
+   ══════════════════════════════════════════════════ */
+
+$black:  #0C0B0A;  // page background
+$gray:   #4BA8A9;  // body ink — prose inside <main>
+$white:  #F3E5C5;  // chrome ink — nav, footer, rules; heading cycle
+$woad:   #8AFCFD;  // accent — links, selection; heading cycle
+$pink:   #FC8AFA;  // heading cycle
+$yellow: #FAFC8A;  // heading cycle
+
+/* The colour cycle. Two consumers index into it modulo its length: heading
+   levels h1–h6, and nesting depth in prose lists (both in _base.scss). h1 and
+   a top-level list take the first entry; h5 and a fifth-level list wrap back
+   to it. The length is not fixed — add or remove an entry and both cycles
+   re-space with no rule changes. */
+$color-cycle:        $woad, $pink, $yellow, $white;
+$color-cycle-length: list.length($color-cycle);
+
+/* Contrast, WCAG 2.1 (4.5:1 normal text, 3:1 large text), on $black:
+     yellow  18.13:1     woad  16.32:1
+     white   15.76:1     pink   9.51:1
+     gray     7.00:1
+   All pass, and hold under simulated protanopia, deuteranopia and tritanopia
+   (worst case pink at 8.60:1).
+
+   Two ratios that colour alone cannot carry:
+   - Cycle colours sit 1.36–2.59:1 from the body ink, so a heading is not
+     marked out by colour. $heading-weight against $font-weight does that.
+   - Adjacent cycle entries differ mainly in hue, not luminance (white vs
+     woad is 1.04:1), so heading level and list depth are not conveyed
+     visually. Both are conveyed structurally — by the element and by
+     indentation — and assistive tech announces them.
+   Re-measure on any palette change. */
+
+/* ══════════════════════════════════════════════════ */
 
 /**
- * _variables.scss — the one place to retune the design.
+ * Design tokens. Consumed by _palette, _base, _chrome and _terminal_theme,
+ * each via `@use "variables" as *`.
  *
- * Labels are Greek and deliberately value-agnostic: $theta means "the third
- * neutral," not "$cream," so re-picking a colour never makes the name lie
- * (mirrors the $alpha/$beta scheme from the previous build). The human
- * meaning lives in the comment — and for the palette, in the pigment note:
- *   CREAM       — the warm off-white ink,
- *   DYER'S WOAD — the indigo/denim blues the site is named for (Isatis
- *                 tinctoria, the woad plant),
- *   anything else is called out on its own line.
+ * Unit convention: tokens that scale with the fluid card (see the html rule
+ * in _base.scss) are rem; hairlines and media-query breakpoints are px.
+ * 1rem = 16px before scaling. Inside a CSS custom property every Sass
+ * reference must be wrapped in #{…} or it is emitted as literal text.
  *
- * Consumed by base / _themes / _grain (imported before them all). Inside a
- * custom property (`--foo:`) every reference must be wrapped in #{…} or Sass
- * leaves it as literal text.
- *
- * NOTE: the woad blob palette also lives — by necessity — as JS constants in
- * assets/theme.js, since SCSS can't reach the runtime gradient generator.
- * Keep the two in sync by hand; $rho below is the flat fallback twin of
- * theme.js's WOAD_BASE.
+ * The only colours in the stylesheet outside the palette above are the
+ * syntax-highlighting values in _terminal_theme.scss.
  */
 
-/* ── Type & layout ─────────────────────────────── */
-$alpha:   'Martian Mono', ui-monospace, monospace;  // body typeface
-$beta:    400;    // body weight
-$gamma:   16px;   // body size, desktop
-$delta:   15px;   // body size, ≤500px
-$epsilon: 1.5;    // line-height
-$zeta:    90%;    // container width
-$eta:     780px;  // container max-width
+/* ── Type ──────────────────────────────────────── */
+/* Must stay monospace: the dashed rules are sized in ch, which only tiles
+   evenly when every glyph has the same advance width. */
+$font-family:      'Geist Mono', ui-monospace, monospace;
+$font-weight:      400;
+$heading-weight:   500;      // Geist Mono exposes a continuous 100–900 axis
+$font-size:        1.75rem;  // chrome: header nav, footer
+$font-size-phone:  1.5rem;   // chrome on the phone target
+$font-size-body:   1.25rem;  // <main>; constant across all three targets
+$line-height:      1.5;
+$line-height-code: 1.7;
 
-/* ── Ink & ground: the neutrals ────────────────── */
-$theta:   #DEDFD2;  // CREAM — dark-mode ink (warm yellow-green off-white)
-$iota:    #DBDBDB;  // ash — dark-mode art shading (console grey, a hair cooler than cream)
-$kappa:   #9D978A;  // taupe — light-mode page ground (warm mushroom grey)
-$lambda:  #141414;  // soot — near-black ink for art over light grounds
-$mu:      #F7F9FB;  // frost — light+woad page ground (cool near-white)
-$nu:      #FCFDF4;  // pale — light+pride page ground (faint cream)
+/* Entry titles — the <h1> of a post, project or poem. */
+$font-size-title:  1.15em;
+$title-pad-below:  $line-height * 0.33 * 1em;  // ≈ a third of a row
 
-/* ── Dyer's woad: the indigo/denim blues ───────── */
-$xi:      #88B5D2;  // DYER'S WOAD, pale  — dark-mode links
-$omicron: #28418D;  // DYER'S WOAD, deep  — light links + light+woad selection
-$pi:      #334DA8;  // DYER'S WOAD, mid   — dark+woad selection
-$rho:     #7B99B0;  // DYER'S WOAD, denim — flat grain/woad fallback (twin of theme.js WOAD_BASE)
-$woad-fallback: linear-gradient($rho, $rho);  // flat denim shown when the JS blob field is absent
+/* ── Layout ────────────────────────────────────── */
+$container-width:     90%;
+$container-max-width: 48.75rem;  // 780px; rem so the column joins the fluid scale
+$anchor-gutter:       2rem;     // left gutter while the column is anchored
 
-/* ── Pride: rainbow3 ramp + accents ────────────── */
-// TAAG "rainbow3" neon ramp (patorjk.com/software/taag, ColorStripes filter)
-$sigma:   rgb(255, 40, 40), rgb(255, 120, 0), rgb(255, 180, 0), rgb(255, 220, 0), rgb(220, 255, 0), rgb(120, 255, 0), rgb(0, 255, 80), rgb(0, 255, 160), rgb(0, 200, 255), rgb(0, 120, 255), rgb(120, 80, 255), rgb(255, 0, 200);
-$tau:     rgb(255, 0, 200);  // magenta — dark+pride selection (ramp end)
-$upsilon: rgb(140, 0, 120);  // plum    — light+pride selection
+/* ── Viewport targets ──────────────────────────── */
+/* Three targets, keyed to viewport width:
+     phone    ≤ $phone-max                 smaller chrome type; gutter capped
+     tablet   $phone-max … $desktop-min    column anchored to the left edge
+     desktop  ≥ $desktop-min               column centred; wide stages below
+   Browser zoom scales the CSS pixel, so zooming narrows or widens the CSS
+   viewport and moves the page through these same targets; no zoom detection
+   exists or is needed. Breakpoints resolve against the initial 16px font
+   size (per spec, media-query rem ignores the html font-size rule), so
+   thresholds cannot drift as the card scales. */
+$phone-max:   500px;
+$desktop-min: $container-max-width * 1.5;  // 1170px — the spare width required
+                                           // before centring reads as intended
 
-/* ── Grain intensity ───────────────────────────── */
-$phi:     0.16;  // grain opacity, dark
-$chi:     0.22;  // grain opacity, light
+/* ── Desktop, wide stages ──────────────────────── */
+/* The fluid scale: 1rem follows $scale-slope vw once that exceeds 16px,
+   capping at $scale-max. $scale-cap-viewport is where the cap lands —
+   computed, not chosen — and is also where <body> becomes a full-height flex
+   column, so a max-size card never sits in a plain block layout. Tall
+   content flows and scrolls from the top inside that frame (the stage-2
+   auto margins collapse to zero against it). */
+$scale-slope:        0.93;   // vw
+$scale-max:          1.25;   // rem — the card grows at most 25%
+$scale-cap-viewport: math.div($scale-max * 16 * 100, $scale-slope) * 1px;  // ≈2151px
+
+/* Where a page SHORTER than the viewport starts centring vertically.
+   Held further out than the flex frame: the card stops growing at
+   $scale-cap-viewport but does not need centring until the viewport is
+   emptier still. A multiple of the column, so it tracks the design rather
+   than any particular display. Raise to engage later. */
+$vcenter-column-multiple: 3.3065;
+$vcenter-min: $container-max-width * $vcenter-column-multiple;  // ≈2579px
+
+/* ── Code blocks ───────────────────────────────── */
+/* Geometry only; colour lives in _terminal_theme.scss. Keeping the two
+   apart lets a code theme be swapped without touching layout. */
+$code-indent: 2ch;   // inset from the text column
+$code-pad-y:  0.75em;
+$code-pad-x:  1em;
+
+/* ── Lists ─────────────────────────────────────── */
+/* Indent applied per nesting level. Nesting itself is unbounded — one rule
+   in _base.scss indents any list that is a child of an <li>, at any depth.
+   $list-cycle-depth bounds only the COLOUR cycle, which must be unrolled
+   because CSS cannot compute nesting depth. Past it, markers hold the last
+   generated colour rather than continuing to rotate; the default is three
+   full turns of $color-cycle, well beyond usable prose nesting. */
+$list-indent:      1.25rem;
+$list-cycle-depth: 12;
+
+/* ── Vertical rhythm ───────────────────────────── */
+/* One value for the gap below the header and above the footer, so the page
+   body sits in an evenly padded band. _base.scss zeroes the top margin of
+   the first element inside <main> so a leading heading cannot add to it. */
+$body-gap: 2.9375rem;
+
+/* ── Wordmarks ─────────────────────────────────── */
+/* Display widths for the two pixel-art PNGs. The footer mark is smaller so
+   it reads as a sign-off rather than a second title. */
+$wordmark-width:        22.5rem;  // header, "WOAD"
+$wordmark-footer-width: 12.5rem;  // footer, "FOX"

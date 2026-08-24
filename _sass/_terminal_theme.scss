@@ -1,0 +1,207 @@
+@use "variables" as *;
+
+/**
+ * _terminal_theme.scss — the colour scheme for code blocks.
+ *
+ * ┌──────────────────────────────────────────────────────────────────────┐
+ * │  TO DROP IN A DIFFERENT THEME: replace the 18 values in the SWAP     │
+ * │  ZONE below and change nothing else in this file or any other.       │
+ * └──────────────────────────────────────────────────────────────────────┘
+ *
+ * The swap zone is an ordinary 16-colour terminal palette — a background, a
+ * foreground, and ANSI 0-15 — because that is the format virtually every
+ * editor and terminal theme is already published in. Copy the values out of
+ * any .itermcolors, Alacritty yaml, Windows Terminal json or Base16 scheme and
+ * they slot straight in.
+ *
+ * Everything below the swap zone maps those 16 colours onto syntax roles
+ * (keyword, string, comment…) and then onto the classes Rouge emits. That
+ * mapping is written once, in terms of the ANSI names only, so it keeps
+ * working for any palette you paste in. Nothing here references the site's own
+ * $black/$white/$woad — code blocks are their own visual world, sitting in
+ * their own box.
+ *
+ * Box geometry (indent, padding) is NOT here on purpose: it is layout, not
+ * colour, so it lives with the other layout knobs in _variables.scss as
+ * $code-indent / $code-pad-*.
+ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   SWAP ZONE — Catppuccin Macchiato
+   https://github.com/catppuccin/catppuccin
+   ══════════════════════════════════════════════════════════════════════ */
+
+$term-name: "Catppuccin Macchiato";
+
+$term-bg: #24273A;   // base
+$term-fg: #CAD3F5;   // text
+
+/* ANSI 0-7 */
+$term-black:   #494D64;   // surface1
+$term-red:     #ED8796;   // red
+$term-green:   #A6DA95;   // green
+$term-yellow:  #EED49F;   // yellow
+$term-blue:    #8AADF4;   // blue
+$term-magenta: #F5BDE6;   // pink
+$term-cyan:    #8BD5CA;   // teal
+$term-white:   #B8C0E0;   // subtext1
+
+/* ANSI 8-15 (bright) */
+$term-bright-black:   #5B6078;   // surface2
+$term-bright-red:     #EE99A0;   // maroon
+$term-bright-green:   #A6DA95;   // green
+$term-bright-yellow:  #EED49F;   // yellow
+$term-bright-blue:    #8AADF4;   // blue
+$term-bright-magenta: #F5BDE6;   // pink
+$term-bright-cyan:    #8BD5CA;   // teal
+$term-bright-white:   #A5ADCB;   // subtext0
+
+/* ══════════════════════════════════════════════════════════════════════
+   END SWAP ZONE — nothing below needs editing to change theme
+   ══════════════════════════════════════════════════════════════════════ */
+
+/**
+ * Syntax roles, expressed only in ANSI names.
+ *
+ * Exposed as custom properties so a code theme can also be overridden at
+ * runtime from plain CSS, without recompiling Sass — same escape hatch the
+ * site palette gets in _palette.scss.
+ */
+:root {
+  --code-bg: #{$term-bg};
+  --code-fg: #{$term-fg};
+
+  --code-comment:     #{$term-bright-black};
+  --code-keyword:     #{$term-magenta};
+  --code-string:      #{$term-green};
+  --code-number:      #{$term-yellow};
+  --code-function:    #{$term-blue};
+  --code-type:        #{$term-yellow};
+  --code-constant:    #{$term-yellow};
+  --code-builtin:     #{$term-cyan};
+  --code-operator:    #{$term-cyan};
+  --code-tag:         #{$term-blue};
+  --code-attribute:   #{$term-yellow};
+  --code-variable:    #{$term-fg};
+  --code-punctuation: #{$term-white};
+  --code-error:       #{$term-red};
+  --code-deleted:     #{$term-red};
+  --code-inserted:    #{$term-green};
+  --code-emphasis:    #{$term-bright-white};
+  --code-highlight:   #{$term-bright-black};
+}
+
+/**
+ * The box.
+ *
+ * Jekyll emits three different shapes for a code block, and all three must
+ * render identically:
+ *
+ *   ```lang fenced        div.highlighter-rouge > div.highlight > pre > code
+ *   {% highlight lang %}  figure.highlight > pre > code
+ *   4-space indented      a bare pre > code
+ *
+ * All three outer elements get the box; the reset that follows strips the
+ * nested wrappers so no second box is drawn inside the first.
+ *
+ * Inline code is a bare code.highlighter-rouge with no block wrapper — the
+ * separate rule below keeps block padding off it.
+ */
+div.highlighter-rouge,
+figure.highlight,
+pre {
+  background-color: var(--code-bg);
+  color: var(--code-fg);
+  margin: 1em 0 1em $code-indent;
+  padding: $code-pad-y $code-pad-x;
+  overflow-x: auto;
+  line-height: $line-height-code;
+}
+
+/* Inner wrappers are structural only — the outer box carries the styling.
+   Without this the nested <pre> would draw a second box inside the first. */
+div.highlighter-rouge .highlight,
+div.highlighter-rouge pre,
+div.highlighter-rouge code,
+figure.highlight pre,
+figure.highlight code {
+  background: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: inherit;
+  overflow: visible;
+  line-height: inherit;
+}
+
+/* Inline code: the block's ground, tightened to sit in a line of prose. */
+code.highlighter-rouge {
+  background-color: var(--code-bg);
+  color: var(--code-fg);
+  padding: 0.1em 0.4em;
+}
+
+.lineno { color: var(--code-comment);  margin-right: 0.9375rem; }
+
+/**
+ * Rouge token classes.
+ *
+ * Grouped by role rather than listed alphabetically, so it stays obvious which
+ * colour any given token is drawing from.
+ */
+.highlight {
+  .hll { background-color: var(--code-highlight); }
+
+  /* comments */
+  .c, .cm, .c1, .cd { color: var(--code-comment);  font-style: italic; }
+  .cs { color: var(--code-comment);  font-style: italic;  font-weight: bold; }
+  .cp, .cpf { color: var(--code-comment); }
+
+  /* keywords */
+  .k, .kc, .kd, .kn, .kp, .kr, .kv { color: var(--code-keyword); }
+  .ow { color: var(--code-keyword); }
+
+  /* operators and punctuation */
+  .o { color: var(--code-operator); }
+  .p, .pi { color: var(--code-punctuation); }
+
+  /* strings */
+  .s, .sb, .sc, .sd, .s2, .sh, .sx, .s1, .sa { color: var(--code-string); }
+  .se, .si, .ss { color: var(--code-keyword); }
+  .sr { color: var(--code-builtin); }
+
+  /* numbers */
+  .m, .mb, .mf, .mh, .mi, .mo, .mx, .il { color: var(--code-number); }
+
+  /* names */
+  .n, .nl, .py { color: var(--code-variable); }
+  .nf, .fm { color: var(--code-function); }
+  .nc { color: var(--code-type); }
+  .nn { color: var(--code-type); }
+  .kt { color: var(--code-type); }
+  .no { color: var(--code-constant); }
+  .nb, .bp { color: var(--code-builtin); }
+  .nv, .vc, .vg, .vi, .vm { color: var(--code-variable); }
+  .nd { color: var(--code-function); }
+  .ni { color: var(--code-constant); }
+  .ne { color: var(--code-error); }
+  .nt { color: var(--code-tag);  font-weight: bold; }
+  .na { color: var(--code-attribute); }
+  .nx { color: var(--code-function); }
+
+  /* errors */
+  .err { color: var(--code-error);  background: none; }
+
+  /* generic / diff output */
+  .gd { color: var(--code-deleted); }
+  .gi { color: var(--code-inserted); }
+  .gr, .gt { color: var(--code-error); }
+  .gh, .gu { color: var(--code-emphasis);  font-weight: bold; }
+  .go { color: var(--code-fg); }
+  .gp { color: var(--code-comment); }
+  .ge { font-style: italic; }
+  .gs { font-weight: bold; }
+
+  /* whitespace */
+  .w { color: var(--code-comment); }
+}

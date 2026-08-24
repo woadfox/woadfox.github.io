@@ -1,24 +1,48 @@
 # Site settings
-title: woadfox
-description: >-
-  terminal, ink, paper
-baseurl: "" # the subpath of your site, e.g. /blog
+title: WoadFox
+description: multa novit vulpes
+baseurl: ""
 url: "https://woadfox.github.io"
+lang: en
+
+author: Woad
+# logo: /assets/woad.png
+
+# social:
+#   name: woadfox
+#   links:
+#     - https://letterboxd.com/WoadFox/
 
 # Build settings
 plugins:
   - jekyll-feed
+  - jekyll-sitemap
   - jekyll-seo-tag
 
-# Header navigation (order matters)
+# Post URLs. Short, descriptive, no dates and no category segments.
+permalink: /blog/:title/
+
+# Header navigation: order matters. 
+# Home is listed in header.html 
 header_pages:
-  - index.markdown
   - about.markdown
   - projects.markdown
+  - blog.markdown
 
-# Footer navigation (order matters)
+# Footer navigation 
+# The list is right-aligned
 footer_pages:
   - links.markdown
+
+exclude:
+  - .sass-cache/
+  - .jekyll-cache/
+  - gemfiles/
+  - Gemfile
+  - Gemfile.lock
+  - node_modules/
+  - vendor/
+  - README.md
 
 # Content collections
 collections:
@@ -30,6 +54,12 @@ collections:
     permalink: /poems/:name/
 
 defaults:
+  # jekyll-seo-tag reads og:image from page.image only — a site-level image key
+  # is ignored — so the sitewide default is set here.
+  - scope:
+      path: ""
+    values:
+      image: /assets/woad.png
   - scope:
       path: ""
       type: projects

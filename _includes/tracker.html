@@ -1,18 +1,23 @@
 {%- comment -%}
-  Generic tracker include.
-  Configure in _config.yml under `tracking`:
-    tracking:
-      script_src: "https://example.com/tracker.js" # or an array of URLs
-      async: true   # optional, default: true
-      defer: false  # optional
-      init: |
-        // Optional inline init snippet for your tracker
-        // e.g., window.myTracker('init', { siteId: '123' });
+  Analytics. Renders only when jekyll.environment == 'production' AND site.tracking
+  is set, so local builds and previews stay clean.
 
-  Notes:
-  - This file renders only in production (see head.html).
-  - If you use external scripts or inline init, you likely need to extend
-    the CSP via `csp_extra` in _config.yml (script-src/connect-src, etc.).
+  Configure in _config.yml:
+
+    tracking:
+      script_src: "https://example.com/tracker.js"   # string or list of URLs
+      async: true      # optional, default true
+      defer: false     # optional, default false
+      init: |
+        // optional inline init snippet
+
+  Any external script host must also be added to the CSP, which is
+  script-src 'self' by default. Extend it with csp_extra in _config.yml, e.g.
+
+    csp_extra: "script-src 'self' https://example.com; connect-src 'self' https://example.com;"
+
+  An inline `init` block additionally needs 'unsafe-inline' in script-src, or a
+  hash — prefer a tracker that does not require inline code.
 {%- endcomment -%}
 
 {%- assign async_attr = site.tracking.async | default: true -%}
@@ -20,6 +25,7 @@
 
 {%- if site.tracking.script_src -%}
   {%- assign _srcs = site.tracking.script_src -%}
+  {%- if _srcs.first == nil -%}{%- assign _srcs = _srcs | split: "|" -%}{%- endif -%}
   {%- for s in _srcs -%}
 <script{% if async_attr %} async{% endif %}{% if defer_attr %} defer{% endif %} src="{{ s }}"></script>
   {%- endfor -%}

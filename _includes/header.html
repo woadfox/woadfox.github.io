@@ -1,20 +1,23 @@
 {%- assign default_paths = site.html_pages | map: 'path' -%}
 {%- assign page_paths = site.header_pages | default: default_paths -%}
 <header>
-  {%- include woad7ox.html -%}
-  <div class="menu">
+  <a class="wordmark-link" href="{{ "/" | relative_url }}">
+    <img class="wordmark wordmark-woad" src="{{ "/assets/woad.png" | relative_url }}"
+         width="1314" height="349" alt="woadfox">
+  </a>
+  {% include rule.html %}
+  <nav class="menu">
     <ul>
+      {%- unless page.url == "/" -%}
+      <li><a href="{{ "/" | relative_url }}">Home</a></li>
+      {%- endunless -%}
       {%- for path in page_paths -%}
         {%- assign my_page = site.pages | where: "path", path | first -%}
-        {%- if my_page.title -%}
-        <li>
-          <a href="{{ my_page.url | relative_url }}"{% if page.url == my_page.url %} aria-current="page"{% endif %}>{{ my_page.title | escape }}</a>
-        </li>
+        {%- if my_page.title and page.url != my_page.url -%}
+        <li><a href="{{ my_page.url | relative_url }}">{{ my_page.title | escape | capitalize }}</a></li>
         {%- endif -%}
       {%- endfor -%}
-      <li class="ctl"><button type="button" id="grain-btn" aria-label="toggle paper grain">no grain</button></li>
-      <li class="ctl"><button type="button" id="scheme-btn" aria-label="cycle color scheme">basic</button></li>
-      <li class="ctl"><button type="button" id="mode-btn" aria-label="toggle dark or light mode">dark</button></li>
     </ul>
-  </div>
+  </nav>
+  {% include rule.html %}
 </header>

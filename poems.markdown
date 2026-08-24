@@ -4,6 +4,8 @@ title: poems
 permalink: /poems/
 ---
 
-{% for poem in site.poems reversed %}
-- [{{ poem.title | escape }}]({{ poem.url | relative_url }})
+<ul class="listing">
+{%- for poem in site.poems reversed %}
+  <li><a href="{{ poem.url | relative_url }}">{{ poem.title | escape }}</a></li>
 {%- endfor %}
+</ul>

@@ -5,10 +5,10 @@ layout: default
 <article class="project">
   <h1>{{ page.title | escape }}</h1>
   {%- if page.date -%}
-  <p class="meta">[ {{ page.date | date: "%Y-%m-%d" }} ]{% if page.status %} {{ page.status }}{% endif %}</p>
+  <p class="meta">[{{ page.date | date: "%Y-%m-%d" }}]{% if page.status %} {{ page.status | escape }}{% endif %}</p>
   {%- endif -%}
   {{ content }}
   {%- if page.repo -%}
-  <p><a href="{{ page.repo }}">source</a></p>
+  <p><a href="{{ page.repo | escape }}">source</a></p>
   {%- endif -%}
 </article>

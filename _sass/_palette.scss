@@ -1,0 +1,30 @@
+@use "sass:list";
+@use "variables" as *;
+
+/**
+ * Colour, exposed as CSS custom properties.
+ *
+ * These are the seam a user of this theme can restyle without recompiling
+ * Sass: override any of them in your own stylesheet and the whole site
+ * follows. The Sass tokens in _variables.scss are the defaults behind them.
+ *
+ * Code blocks are deliberately absent — they are their own visual world, with
+ * their own swappable terminal palette in _terminal_theme.scss.
+ */
+
+:root {
+  --background-color: #{$black};
+  --text-color: #{$white};   /* chrome — nav, footer */
+  --body-color: #{$gray};    /* prose inside <main>, on every page */
+  --link-color: #{$woad};
+
+  /* the dashed separators, drawn as text — see _includes/rule.html */
+  --rule-color: #{rgba($white, 0.9)};
+
+  /* One property per entry in $color-cycle. _base.scss maps heading levels
+     and list nesting depth onto these. Override any of them to recolour that
+     step of the cycle everywhere it appears. */
+  @for $i from 1 through $color-cycle-length {
+    --cycle-color-#{$i}: #{list.nth($color-cycle, $i)};
+  }
+}

@@ -4,6 +4,8 @@ title: projects
 permalink: /projects/
 ---
 
-{% for project in site.projects reversed %}
-- [ {{ project.date | date: "%Y-%m-%d" }} ] [{{ project.title | escape }}]({{ project.url | relative_url }})
+<ul class="listing">
+{%- for project in site.projects reversed %}
+  <li>[{{ project.date | date: "%Y-%m-%d" }}] <a href="{{ project.url | relative_url }}">{{ project.title | escape }}</a></li>
 {%- endfor %}
+</ul>

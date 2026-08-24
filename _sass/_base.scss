@@ -1,0 +1,171 @@
+@charset "utf-8";
+@use "variables" as *;
+
+/**
+ * Element styles. Tokens live in _variables.scss, colour custom properties
+ * in _palette.scss. Layout is organised around the three viewport targets
+ * defined there: phone, tablet, desktop.
+ */
+
+/**
+ * Global
+ */
+/* The fluid scale. 1rem stays 16px until $scale-slope vw exceeds it
+   (~1720px of viewport), then grows with the viewport, capping at
+   $scale-max. Every rem token in _variables.scss — type, column, wordmarks,
+   gaps — scales through this single rule. */
+html { font-size: clamp(1rem, #{$scale-slope}vw, #{$scale-max}rem); }
+
+body { background-color: var(--background-color);  margin: 0 auto;  padding: 0;  font-family: $font-family;  font-weight: $font-weight;  font-size: $font-size;  line-height: $line-height;  color: var(--text-color);  text-align: left; }
+
+/* Body prose is one size step and one ink below the chrome. Scoped to <main>
+   so header and footer keep the chrome's size and colour; everything inside
+   inherits. */
+main { font-size: $font-size-body;  color: var(--body-color); }
+
+/* Headings match body size; weight separates them from prose. */
+h1, h2, h3, h4, h5, h6 { font-size: 1em;  margin: 1.375rem 0 0;  font-weight: $heading-weight; }
+
+/* Colour cycles by level through $color-cycle (_variables.scss): h1 takes
+   the first entry, h5 wraps back to it, h6 repeats h2. Generated rather than
+   written out so the pattern follows the list's length. HTML defines no level
+   beyond h6; the modulo keeps the sequence well-defined for anything deeper
+   expressed as role="heading" with aria-level. */
+@for $i from 1 through 6 {
+  h#{$i} { color: var(--cycle-color-#{(($i - 1) % $color-cycle-length) + 1}); }
+}
+
+/* Entry titles. Post, project and poem layouts all wrap their body in
+   <article>, so one rule covers all three. */
+article > h1 { font-size: $font-size-title;  padding-bottom: $title-pad-below; }
+
+p, ul, ol { margin: 0; }
+
+/* Links are underlined as well as coloured: accent and body ink measure only
+   2.33:1 against each other (see _variables.scss), so colour alone cannot
+   mark a link. Hover swaps to the chrome ink. */
+a { color: var(--link-color);  text-decoration: underline; }
+a:hover { color: var(--text-color); }
+
+/* Keyboard focus indicator. Do not remove without a replacement. */
+:focus-visible { outline: 2px solid var(--link-color);  outline-offset: 2px; }
+
+/**
+ * Layout — phone / tablet / desktop
+ */
+/* Base state is the tablet target: the column anchors to the left edge
+   behind a gutter, capped by min() because the column is 90% wide and 5% a
+   side is all the room a small screen has. Content inside the column is
+   flush left at every target.
+   margin-inline and margin-block are kept on separate rules throughout so
+   the horizontal and vertical centring stages compose without overwriting
+   each other's auto margins. */
+.container { width: $container-width;  max-width: $container-max-width;  margin-block: 0;  margin-inline: min($anchor-gutter, 5%) auto; }
+
+/* Phone: one chrome type step down. Scoped to body; main holds its size. */
+@media (max-width: $phone-max) {
+  body { font-size: $font-size-phone; }
+}
+
+/* Desktop: enough spare width to centre the column. */
+@media (min-width: $desktop-min) {
+  .container { margin-inline: auto; }
+}
+
+/* Desktop, wide stage 1: the fluid scale has capped, so the card has stopped
+   growing; <body> becomes a full-height flex column. Tall content flows and
+   scrolls from the top here — the stage-2 auto margins collapse to zero
+   whenever content is taller than the viewport. */
+@media (min-width: $scale-cap-viewport) {
+  body { display: flex;  flex-direction: column;  min-height: 100vh; }
+}
+
+/* Desktop, wide stage 2: a page shorter than the viewport is floated to the
+   vertical centre by flex auto margins. Auto margins, not justify-content or
+   padding: their collapse is what leaves tall pages top-anchored and
+   scrollable. */
+@media (min-width: $vcenter-min) {
+  .container { margin-block: auto; }
+}
+
+p { word-wrap: break-word;  word-break: break-word;  white-space: pre-wrap;  margin-bottom: 0.9375rem; }
+header { margin-top: 1.5625rem; }
+header p { text-align: left;  margin: 0; }
+footer { color: var(--text-color);  margin-bottom: 1.25rem; }
+
+/**
+ * Rules
+ */
+/* Separators are literal characters (_includes/rule.html), not a border.
+   The pattern is a dash and two spaces, repeating every 3 characters; the
+   run is longer than any column and the overflow is clipped. The width is
+   snapped first — down to a whole number of 3-character groups, plus 1ch for
+   a final dash — so every rule starts and ends on a complete dash. Valid
+   only in a monospace font, where 1ch equals every glyph's advance.
+   white-space must be pre: nowrap collapses the double spaces. */
+.rule { width: calc(round(down, 100% - 1ch, 3ch) + 1ch);  overflow: hidden;  white-space: pre;  color: var(--rule-color);  user-select: none;  -webkit-user-select: none; }
+
+/**
+ * Selection
+ */
+::selection { background: var(--link-color);  color: var(--background-color); }
+::-moz-selection { background: var(--link-color);  color: var(--background-color); }
+
+/**
+ * Lists
+ */
+/* Unordered lists drop the native marker and hang flush; ordered lists keep
+   their numbers and need room for them. Left unguarded on purpose: the nav,
+   footer nav and index lists each already set their own list-style and
+   padding, and keeping the specificity here at (0,0,1) lets the nesting rule
+   below outrank it. */
+ul { list-style: none;  padding-left: 0; }
+ol { padding-left: $list-indent; }
+
+/* Nesting, unbounded: any list that is a child of an <li> steps in once,
+   whatever the depth. No loop and no maximum — depth is expressed by the
+   markup, not enumerated in CSS. */
+li > ul,
+li > ol { padding-left: $list-indent; }
+
+/* Prose list marker, drawn in ::before so raw <li> elements match the ones
+   kramdown generates. The exclusions must live in this selector: it scores
+   (0,3,3), so a separate override at lower specificity loses and the dash
+   returns on the nav and index lists. */
+:not(.menu) > ul:not(.listing):not(.footer-menu) > li::before { content: "-";  margin-right: 0.5625rem;  color: var(--list-marker); }
+ol > li::marker { color: var(--list-marker); }
+
+/* Marker colour cycles with nesting depth, mirroring the heading cycle.
+   Each level sets --list-marker on the list itself and the markers inherit
+   it, so one declaration per level colours every item in that level.
+   Depth is matched by counting ancestor <li> elements, which makes each
+   rule one specificity step above the last, so the deepest match wins.
+   CSS cannot compute depth, so this is unrolled to $list-cycle-depth;
+   beyond it markers hold the final colour rather than continuing to
+   rotate. Nesting and indentation remain unbounded regardless. */
+@for $d from 1 through $list-cycle-depth {
+  $ancestors: "";
+  @if $d > 1 {
+    @for $i from 1 through $d - 1 { $ancestors: "#{$ancestors}li "; }
+  }
+  #{$ancestors}ul,
+  #{$ancestors}ol { --list-marker: var(--cycle-color-#{(($d - 1) % $color-cycle-length) + 1}); }
+}
+
+/* Dated index lists (recents, blog, projects): no marker — each row already
+   opens with a bracketed date. */
+.listing { list-style: none;  padding-left: 0;  margin: 0; }
+
+/**
+ * Header navigation
+ */
+/* A wrapping flex row, not inline <li>s: Liquid trims the whitespace between
+   the list items, and adjacent inline elements with no whitespace form a
+   single unbreakable run — a four-item nav overflows the phone target. Flex
+   items wrap regardless. */
+.menu ul { display: flex;  flex-wrap: wrap;  column-gap: 0.875rem;  margin: 0.75rem 0;  padding-left: 0;  list-style-type: none; }
+
+/**
+ * Code and syntax highlighting
+ */
+/* Styled entirely in _terminal_theme.scss. */

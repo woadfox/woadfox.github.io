@@ -1,13 +1,25 @@
 <footer>
-  <ul class="footer-menu">
-    {%- for path in site.footer_pages -%}
-      {%- assign my_page = site.pages | where: "path", path | first -%}
-      {%- if my_page.title -%}
-      <li>
-        <a href="{{ my_page.url | relative_url }}"{% if page.url == my_page.url %} aria-current="page"{% endif %}>{{ my_page.title | escape }}</a>
-      </li>
-      {%- endif -%}
-    {%- endfor -%}
-  </ul>
+  {% include rule.html %}
+  {%- assign fox_is_egg = false -%}
+  {%- if page.url == "/links/" -%}{%- assign fox_is_egg = true -%}{%- endif -%}
+  <div class="footer-row">
+    {%- if fox_is_egg -%}
+    <a class="wordmark-link" href="{{ "/poems/" | relative_url }}">
+      <img class="wordmark wordmark-fox" src="{{ "/assets/fox.png" | relative_url }}"
+           width="930" height="349" alt="poems">
+    </a>
+    {%- else -%}
+    <img class="wordmark wordmark-fox" src="{{ "/assets/fox.png" | relative_url }}"
+         width="930" height="349" alt="">
+    {%- endif -%}
+    <ul class="footer-menu">
+      {%- for path in site.footer_pages -%}
+        {%- assign my_page = site.pages | where: "path", path | first -%}
+        {%- if my_page.title -%}
+        <li><a href="{{ my_page.url | relative_url }}">{{ my_page.title | escape | capitalize }}</a></li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
   {{ site.footer }}
 </footer>

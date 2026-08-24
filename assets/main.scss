@@ -2,9 +2,11 @@
 # Only the main Sass file needs front matter (the dashes are enough)
 ---
 
-// Use @import for compatibility with GitHub Pages (libsass)
-@import "variables";
-@import "base";
-@import "art";
-@import "themes";
-@import "grain";
+// The only stylesheet entrypoint. Load order is cascade order.
+@use "base";
+@use "palette";
+@use "chrome";
+
+// Code blocks last, so their rules win over anything above that could reach
+// inside a code block.
+@use "terminal_theme";

@@ -1,0 +1,45 @@
+@use "variables" as *;
+
+/**
+ * Theme components: wordmarks, the spacing band, the footer row, and the
+ * recents disclosure.
+ */
+
+/* ── Wordmarks ─────────────────────────────────── */
+/* Pixel-art PNGs, cropped to their artwork. Intrinsic width/height are also
+   set as HTML attributes so the row is reserved before the image loads. */
+.wordmark { display: block;  height: auto;  max-width: 100%;  margin: 0; }
+.wordmark-woad { width: $wordmark-width; }
+.wordmark-fox { width: $wordmark-footer-width; }
+
+/* The header mark links home. No underline: there is no text, so it would
+   draw a stray rule under the image. */
+.wordmark-link { display: inline-block;  line-height: 0; }
+.wordmark-link:hover { background-color: transparent; }
+.wordmark-link, .wordmark-link:hover { text-decoration: none; }
+
+/* ── Body breathing room ───────────────────────── */
+/* $body-gap below the header and above the footer. The first element inside
+   <main> has its top margin zeroed so a leading heading's margin cannot
+   stack onto the gap and unbalance the band. */
+header { margin-bottom: $body-gap; }
+main > :first-child,
+main > article > :first-child { margin-top: 0; }
+footer { margin-top: $body-gap; }
+
+/* ── Footer row ────────────────────────────────── */
+/* Fox mark left, links right, on one line — the single exception to the
+   column's flush-left rule. flex-start aligns the links with the top of the
+   fox. The row wraps only when the viewport cannot hold both. */
+.footer-row { display: flex;  align-items: flex-start;  justify-content: space-between;  gap: 1rem;  flex-wrap: wrap;  margin-top: 0.625rem; }
+/* Wrapping flex row for the same reason as .menu ul in _base.scss: Liquid
+   trims inter-item whitespace, and whitespace-free inline items cannot wrap. */
+.footer-menu { display: flex;  flex-wrap: wrap;  justify-content: flex-end;  column-gap: 0.875rem;  margin: 0;  padding: 0;  list-style-type: none; }
+
+/* ── Recents ───────────────────────────────────── */
+/* The overflow list is a <details> — a native disclosure, the only kind a
+   script-free theme can use. list-style-position: inside keeps the marker
+   flush with the column's left edge. */
+.older { margin-top: 0.25rem; }
+.older summary { cursor: pointer;  color: var(--text-color);  list-style-position: inside; }
+.older summary:hover { color: var(--link-color); }
